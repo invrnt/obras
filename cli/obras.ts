@@ -60,7 +60,7 @@ Crea o actualiza una obra a partir de un manifiesto declarativo. Idempotente: re
 - La obra se busca por id, luego por slug (o slugify(title) si no hay slug). Si no existe se crea.
 - markdown inline o markdown_file (ruta relativa al manifiesto). Sin ninguno: conserva el markdown actual.
 - media: {nombre: ruta | {file, alt}}. En el markdown: {{media:nombre}} -> URL /media/...; {{embed:nombre}} -> ![alt](url) o <audio controls src="url"></audio>. Archivos idénticos (sha256) no se resuben.
-- actors: lista de nombres. Crea los faltantes; los sobrantes solo se borran con --prune.
+- actors: lista de nombres. Crea los faltantes; los sobrantes solo se borran con --prune. {name: Nuevo, was: Viejo} renombra (conserva id y votos; vale para cadenas/intercambios de reparto).
 - assignments: [{text, actors:[..], occurrence?: n (1-based), all?: true}]. text debe aparecer EXACTO en el markdown final. Si se incluye, reemplaza todas las asignaciones de la obra. Si se omite y el markdown cambia, las existentes se reubican por su texto.
 - published/hidden/active: booleanos. active requiere published:true y hidden:false (solo una obra activa a la vez).
 Todo se valida antes de escribir; los cambios en DB son atómicos. --dry-run devuelve el plan sin escribir. Ver: obras example`,
@@ -159,6 +159,7 @@ actors:            # crea los que falten; los sobrantes solo se borran con --pru
   - Ana
   - Luis
   - Marta
+  # - {name: Marta (Reina), was: Marta}   # renombra en vez de crear otro (conserva id y votos)
 
 assignments:       # text debe aparecer EXACTO en el markdown final
   - text: "**ANA:** ¿Quién anda ahí?"

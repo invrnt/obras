@@ -15,6 +15,7 @@ import { buildMediaPath } from "@/lib/media";
 import {
   createActor,
   createPlayWithId,
+  updateActorName,
   deleteActor,
   deleteAssignment,
   getAdminPlayById,
@@ -510,7 +511,8 @@ export type Manifest = {
   slug?: string;
   markdown?: string;
   markdown_file?: string;
-  actors?: Array<string | { name: string }>;
+  /** `was` renames an existing actor (keeps its id, votes and assignments) instead of creating a new one. */
+  actors?: Array<string | { name: string; was?: string | string[] }>;
   assignments?: ManifestAssignment[];
   auto_assign?: unknown;
   media?: Record<string, ManifestMediaEntry>;
@@ -625,14 +627,19 @@ export async function applyManifest(manifest: Manifest, options: ApplyOptions) {
     sourceMarkdown = normalizeLineEndings(manifest.markdown);
   }
 
-  const manifestActors =
+  const actorEntries =
     manifest.actors === undefined
       ? undefined
       : (Array.isArray(manifest.actors) ? manifest.actors : [manifest.actors]).map((entry) => {
-          const name = (typeof entry === "string" ? entry : entry?.name ?? "").trim();
+          const name = String(typeof entry === "string" ? entry : entry?.name ?? "").trim();
           if (!name) throw new CliError("Hay un actor sin nombre en actors.");
-          return name;
+          const rawWas = typeof entry === "object" && entry ? entry.was : undefined;
+          const was = (rawWas === undefined ? [] : Array.isArray(rawWas) ? rawWas : [rawWas])
+            .map((value) => String(value).trim())
+            .filter(Boolean);
+          return { name, was };
         });
+  const manifestActors = actorEntries?.map((entry) => entry.name);
 
   if (manifestActors) {
     const seen = new Set<string>();
@@ -695,10 +702,40 @@ export async function applyManifest(manifest: Manifest, options: ApplyOptions) {
   // ---------- 4. Actors ----------
   const existingActors = existing?.actors ?? [];
   const existingByKey = new Map(existingActors.map((actor) => [actorKey(actor.name), actor]));
+
+  // Renames (`{name, was}`): the first old name that exists wins; skipped if the new name already exists.
+  const actorRenames: Array<{ id: string; from: string; to: string }> = [];
+  const renameWarnings: string[] = [];
+  const renamedIds = new Set<string>();
+  const renameSourceKeys = new Set(
+    (actorEntries ?? []).flatMap((entry) => entry.was.map(actorKey)).filter((key) => existingByKey.has(key)),
+  );
+  for (const entry of actorEntries ?? []) {
+    // Skip if the new name is already taken by an actor that stays as is.
+    const nameKey = actorKey(entry.name);
+    if (!entry.was.length || (existingByKey.has(nameKey) && !renameSourceKeys.has(nameKey))) continue;
+    const source = entry.was.map((old) => existingByKey.get(actorKey(old))).find(Boolean);
+    if (!source) {
+      if (existing) renameWarnings.push(`Actor "${entry.name}": no existe ninguno de ${entry.was.map((w) => `"${w}"`).join(", ")}; se crea nuevo.`);
+      continue;
+    }
+    if (renamedIds.has(source.id)) throw new CliError(`Actor "${source.name}" aparece en "was" de varios actores.`);
+    renamedIds.add(source.id);
+    actorRenames.push({ id: source.id, from: source.name, to: entry.name });
+  }
+  if (actorRenames.length) {
+    const newNameById = new Map(actorRenames.map((rename) => [rename.id, rename.to]));
+    existingByKey.clear();
+    for (const actor of existingActors) {
+      const name = newNameById.get(actor.id) ?? actor.name;
+      if (existingByKey.has(actorKey(name))) throw new CliError(`Renombrar actores deja dos con el nombre "${name}".`);
+      existingByKey.set(actorKey(name), { ...actor, name });
+    }
+  }
   const desiredActorNames = manifestActors ?? existingActors.map((actor) => actor.name);
   const desiredByKey = new Map(desiredActorNames.map((name) => [actorKey(name), name]));
   const actorsToAdd = desiredActorNames.filter((name) => !existingByKey.has(actorKey(name)));
-  const extraActors = existingActors.filter((actor) => !desiredByKey.has(actorKey(actor.name)));
+  const extraActors = [...existingByKey.values()].filter((actor) => !desiredByKey.has(actorKey(actor.name)));
   const actorsToRemove = options.prune && manifestActors ? extraActors : [];
 
   // ---------- 5. Assignments ----------
@@ -830,6 +867,7 @@ export async function applyManifest(manifest: Manifest, options: ApplyOptions) {
       state: Object.fromEntries(stateChanges.map((key) => [key, targetState[key]])),
     },
     actors: {
+      rename: actorRenames.map(({ from, to }) => ({ from, to })),
       add: actorsToAdd,
       remove: actorsToRemove.map((actor) => actor.name),
       extra: options.prune ? [] : extraActors.map((actor) => actor.name),
@@ -851,6 +889,7 @@ export async function applyManifest(manifest: Manifest, options: ApplyOptions) {
         ? { relocated: summarizeRelocation(relocation) }
         : { unchanged: existingAssignments.length },
     warnings: [
+      ...renameWarnings,
       ...unusedMedia.map((name) => `media.${name} no se usa en el markdown (no se sube).`),
       ...(options.prune || !manifestActors ? [] : extraActors.map((actor) => `Actor "${actor.name}" existe pero no está en el manifiesto (usa --prune para eliminarlo).`)),
       ...(relocation?.lost.length ? [`${relocation.lost.length} asignación(es) no se pudieron reubicar y se eliminarán.`] : []),
@@ -865,6 +904,7 @@ export async function applyManifest(manifest: Manifest, options: ApplyOptions) {
     stateChanges.length > 0 ||
     actorsToAdd.length > 0 ||
     actorsToRemove.length > 0 ||
+    actorRenames.length > 0 ||
     mediaToUpload.length > 0 ||
     assignmentPlan.add.length + assignmentPlan.update.length + assignmentPlan.remove.length > 0 ||
     Boolean(relocation && (relocation.moved.length || relocation.lost.length));
@@ -885,6 +925,9 @@ export async function applyManifest(manifest: Manifest, options: ApplyOptions) {
       }
 
       for (const actor of actorsToRemove) await deleteActor(playId, actor.id);
+      // Two phases so swaps/chains (A->B, B->C) never collide on a name.
+      for (const rename of actorRenames) await updateActorName(playId, rename.id, `__rename__${rename.id}`);
+      for (const rename of actorRenames) await updateActorName(playId, rename.id, rename.to);
       for (const name of actorsToAdd) await createActor(playId, name);
 
       if (relocation) await applyRelocation(playId, relocation);

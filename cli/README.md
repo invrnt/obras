@@ -39,7 +39,7 @@ YAML o JSON. Las rutas son relativas al manifiesto.
 | `id` | uuid | opcional; tiene prioridad sobre slug (export lo incluye) |
 | `markdown` / `markdown_file` | texto / ruta | uno de los dos; si no hay ninguno se conserva el markdown actual |
 | `media` | `{nombre: ruta}` o `{nombre: {file, alt}}` | imágenes o audios locales |
-| `actors` | lista de nombres | crea los que falten; los sobrantes se borran solo con `--prune` |
+| `actors` | lista de nombres o `{name, was}` | crea los que falten; los sobrantes se borran solo con `--prune`. `{name: Nuevo, was: Viejo}` (o `was: [V1, V2]`) renombra el actor existente y conserva su id, votos y asignaciones; se aceptan cadenas e intercambios. Idempotente: si `name` ya existe, `was` se ignora |
 | `assignments` | lista | `{text, actors, occurrence?, all?}` |
 | `published`, `hidden`, `active` | bool | `active` requiere `published: true` y `hidden: false`; solo puede haber una activa |
 
