@@ -15,6 +15,7 @@
   <img alt="Bun" src="https://img.shields.io/badge/Bun-CLI-f9f1e1?logo=bun&logoColor=black">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-offline-5a0fc8?logo=pwa&logoColor=white">
   <img alt="Agent friendly" src="https://img.shields.io/badge/CLI-agent--friendly-ff7a59">
+  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-2ea44f"></a>
 </p>
 
 ---
@@ -197,3 +198,7 @@ OBRAS_DATA_DIR=$(mktemp -d) bun run obras apply obra.yaml   # prueba sin tocar t
 ```
 
 La interfaz y el CLI están en español. Si quieres ayudar a traducirlos, abre un issue.
+
+## 📄 Licencia
+
+[MIT](LICENSE) © 2026 Juan Camilo Grisales. Úsala, modifícala y compártela con tu grupo de teatro.
