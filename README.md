@@ -1,7 +1,9 @@
 <!-- Banner: guarda la imagen en docs/banner.png y descomenta la línea siguiente. -->
 <!-- <p align="center"><img src="docs/banner.png" alt="Ensayo de Obras" width="100%"></p> -->
 
-<h1 align="center">🎭 Ensayo de Obras</h1>
+<p align="center"><img src="public/brand/logo-mark-600.png" alt="" width="120"></p>
+
+<h1 align="center">Ensayo de Obras</h1>
 
 <p align="center">
   <strong>El guion de tu obra, en el bolsillo de cada actor.</strong><br>

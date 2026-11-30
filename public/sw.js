@@ -2,7 +2,7 @@ const SHELL_CACHE = "ensayo-obras-shell-v3";
 const PAGE_CACHE = "ensayo-obras-pages-v3";
 const ASSET_CACHE = "ensayo-obras-assets-v3";
 const OFFLINE_URL = "/offline";
-const PRECACHE_URLS = ["/", "/obras", OFFLINE_URL, "/manifest.webmanifest"];
+const PRECACHE_URLS = ["/", "/obras", OFFLINE_URL, "/manifest.webmanifest", "/brand/logo-mark.png", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -330,12 +330,20 @@ html[data-e-theme] body {
 
 .e-logo {
   flex: none;
-  border-radius: 30%;
-  background: #8e1f2b;
-  color: #fcefc4;
+  display: block;
+  object-fit: contain;
+}
+
+.e-logo--tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border-radius: 22%;
+  background: #faf5ec;
+}
+
+.e-logo--tile img {
+  display: block;
 }
 
 .e-progress {

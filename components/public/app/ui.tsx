@@ -167,11 +167,36 @@ export function Avatar({ text, active = false, size = 42 }: { text: string; acti
   );
 }
 
-export function Logo({ size = 36 }: { size?: number }) {
+const LOGO_SRC = "/brand/logo-mark.png";
+/** Width / height of the logo mark (public/brand/logo-mark.png, transparent background). */
+const LOGO_RATIO = 949 / 825;
+
+/**
+ * Brand logo. "mark" = the curtain mark alone, `size` px tall (headers).
+ * "tile" = the home-screen app icon look: mark centred on a cream rounded square, `size` px wide.
+ */
+export function Logo({ size = 36, variant = "mark" }: { size?: number; variant?: "mark" | "tile" }) {
+  if (variant === "tile") {
+    const markWidth = Math.round(size * 0.74);
+    return (
+      <span className="e-logo e-logo--tile" style={{ width: size, height: size }} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={LOGO_SRC} alt="" width={markWidth} height={Math.round(markWidth / LOGO_RATIO)} decoding="async" />
+      </span>
+    );
+  }
+
   return (
-    <span className="e-logo" style={{ width: size, height: size }} aria-hidden="true">
-      <Icon name="curtain" size={Math.round(size * 0.6)} />
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className="e-logo"
+      src={LOGO_SRC}
+      alt=""
+      aria-hidden="true"
+      width={Math.round(size * LOGO_RATIO)}
+      height={size}
+      decoding="async"
+    />
   );
 }
 

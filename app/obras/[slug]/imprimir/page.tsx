@@ -110,6 +110,8 @@ export default async function PrintPage({ params, searchParams }: PrintPageProps
 
       <section className="printCover">
         <div className="printCoverInner">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="printLogo" src="/brand/logo-mark-600.png" alt="" aria-hidden="true" width={949} height={825} />
           <p className="printEyebrow">Guion de teatro</p>
           <h1 className="printTitle">{main}</h1>
           {subtitle ? <p className="printSubtitle">{subtitle}</p> : null}

@@ -138,6 +138,13 @@ body:has(.printDoc) .pwaBanner {
   text-align: center;
 }
 
+.printLogo {
+  display: block;
+  width: 26mm;
+  height: auto;
+  margin: 0 auto 8mm;
+}
+
 .printEyebrow {
   margin: 0 0 9mm;
   font-family: var(--sans);

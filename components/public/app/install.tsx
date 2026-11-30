@@ -101,7 +101,7 @@ export function InstallPanel({ variant, onDone, onSkip }: InstallPanelProps) {
           ))}
           <span className="e-in-homeMine">
             <span className="e-in-ring">
-              <Logo size={52} />
+              <Logo size={52} variant="tile" />
             </span>
             <span className="e-in-homeLabel">Ensayo</span>
           </span>

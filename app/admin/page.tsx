@@ -13,6 +13,8 @@ export default async function AdminLoginPage() {
     <main className="adminLoginPage">
       <section className="loginCard stackMd">
         <div className="stackXs">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-mark.png" alt="" aria-hidden="true" width={64} height={56} style={{ display: "block" }} />
           <p className="eyebrow">Acceso interno</p>
           <h1>Panel de obras</h1>
           <p className="leadText smallLead">
