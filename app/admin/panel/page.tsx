@@ -2,6 +2,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getAdminPlayList } from "@/lib/plays";
 
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
+import { AdminShell } from "@/components/admin/admin-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -10,8 +11,8 @@ export default async function AdminPanelPage() {
   const plays = await getAdminPlayList();
 
   return (
-    <main className="pageShell adminShell">
+    <AdminShell plays={plays}>
       <AdminDashboard plays={plays} />
-    </main>
+    </AdminShell>
   );
 }

@@ -47,3 +47,4 @@ next-env.d.ts
 # local state (SQLite + media)
 /data/
 /.next-check/
+/.next-dev/

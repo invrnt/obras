@@ -28,26 +28,40 @@ export function LoginForm() {
   }
 
   return (
-    <form action={handleSubmit} className="adminLoginForm">
-      <label className="field">
-        <span>Usuario</span>
-        <input name="username" autoComplete="username" autoCapitalize="none" required />
+    <form action={handleSubmit} className="a-login-form">
+      <label className="a-field">
+        <span className="a-label">Usuario</span>
+        <input
+          className="a-input"
+          name="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          aria-invalid={error ? true : undefined}
+        />
       </label>
 
-      <label className="field">
-        <span>Contraseña</span>
+      <label className="a-field">
+        <span className="a-label">Contraseña</span>
         <input
+          className="a-input"
           name="password"
           type="password"
           autoComplete="current-password"
           required
+          aria-invalid={error ? true : undefined}
         />
       </label>
 
-      {error ? <p className="feedback error">{error}</p> : null}
+      {error ? (
+        <p className="a-login-error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
-      <button className="button primary" type="submit" disabled={isPending}>
-        {isPending ? "Entrando..." : "Entrar al panel"}
+      <button className="a-btn a-btn--primary a-login-submit" type="submit" disabled={isPending}>
+        {isPending ? "Entrando…" : "Entrar"}
       </button>
     </form>
   );

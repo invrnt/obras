@@ -1,12 +1,16 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { logoutAdmin, loginAdmin, requireAdmin } from "@/lib/auth";
+import { ADMIN_PANEL_PATH } from "@/lib/constants";
 import { ensureUniqueSlug, revalidatePlayPaths, savePlayDraft } from "@/lib/admin-play-save";
 import {
   createActor,
   createPlay,
   deleteActor,
   deleteAssignment,
+  deletePlay,
   getPlayStatusById,
   saveAssignment,
   setPlayActive,
@@ -122,6 +126,25 @@ export async function setPlayActiveAction(formData: FormData): Promise<ActionRes
   await setPlayActive(id, active);
 
   await revalidatePlayPaths(id);
+  return { ok: true };
+}
+
+/** Deletes a play with its cast, assignments and votes (uploaded media stay; `obras media prune` cleans them). */
+export async function deletePlayAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+
+  const id = String(formData.get("id") || "");
+  const play = await getPlayStatusById(id);
+
+  if (!play) {
+    return { ok: false, error: "La obra no existe." };
+  }
+
+  await deletePlay(id);
+  revalidatePath("/");
+  revalidatePath("/obras");
+  revalidatePath(`/obras/${play.slug}`);
+  revalidatePath(ADMIN_PANEL_PATH);
   return { ok: true };
 }
 

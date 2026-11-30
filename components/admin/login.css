@@ -1,0 +1,243 @@
+/* Admin login (/admin). Rendered without the admin shell, so it defines the
+   shell-level variables that a-input / a-btn rely on. Classes prefixed "a-login-". */
+
+.a-login {
+  --a-radius: 12px;
+  --a-radius-sm: 8px;
+  --a-shadow: 0 1px 2px rgba(26, 23, 32, 0.06), 0 8px 24px rgba(26, 23, 32, 0.06);
+  --a-focus: 0 0 0 3px rgba(142, 31, 43, 0.25);
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--e-bg);
+  color: var(--e-ink);
+  font-family: var(--e-font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.a-login *,
+.a-login *::before,
+.a-login *::after {
+  box-sizing: border-box;
+}
+
+.a-login :focus-visible {
+  outline: none;
+  box-shadow: var(--a-focus);
+}
+
+/* ---------- Brand panel ---------- */
+
+.a-login-brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.12), transparent 55%),
+    #8e1f2b;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.a-login-brandInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 400px;
+  text-align: center;
+}
+
+.a-login-logo {
+  display: grid;
+  place-items: center;
+  width: 240px;
+  height: 240px;
+  margin-bottom: 28px;
+  border-radius: 50%;
+  background: #fbf3e6;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), inset 0 0 0 6px rgba(142, 31, 43, 0.08);
+}
+
+.a-login-logo img {
+  display: block;
+  width: 180px;
+  height: auto;
+}
+
+.a-login-brandInner p {
+  margin: 0;
+}
+
+.a-login-product {
+  font-family: var(--e-font-display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.a-login-tagline {
+  margin-top: 6px !important;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--e-gold);
+}
+
+.a-login-pitch {
+  margin-top: 18px !important;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* ---------- Form side ---------- */
+
+.a-login-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.a-login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  border: 1px solid var(--e-line);
+  border-radius: 16px;
+  background: var(--e-surface);
+  box-shadow: var(--a-shadow);
+}
+
+.a-login-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.a-login-title {
+  margin: 0;
+  font-family: var(--e-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.a-login-sub {
+  margin: 0;
+  color: var(--e-muted);
+}
+
+.a-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.a-login-form .a-input {
+  height: 42px;
+}
+
+.a-login-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--a-radius-sm);
+  background: var(--e-danger-soft);
+  color: var(--e-danger);
+  font-weight: 500;
+}
+
+.a-login-submit {
+  width: 100%;
+  height: 44px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+/* ---------- No admins yet ---------- */
+
+.a-login-setup .a-login-head {
+  margin-bottom: 16px;
+}
+
+.a-login-code {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--e-night);
+  color: #ece9f0;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.a-login-prompt {
+  color: var(--e-gold);
+  user-select: none;
+}
+
+.a-login-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--e-muted);
+}
+
+.a-login-note code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--e-surface-2);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  color: var(--e-ink);
+}
+
+/* ---------- Narrow screens: stack ---------- */
+
+@media (max-width: 900px) {
+  .a-login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .a-login-brand {
+    padding: 36px 20px 32px;
+  }
+
+  .a-login-logo {
+    width: 128px;
+    height: 128px;
+    margin-bottom: 16px;
+  }
+
+  .a-login-logo img {
+    width: 96px;
+  }
+
+  .a-login-product {
+    font-size: 32px;
+  }
+
+  .a-login-pitch {
+    margin-top: 10px !important;
+    font-size: 14.5px;
+  }
+
+  .a-login-side {
+    align-items: flex-start;
+    padding: 24px 16px 40px;
+  }
+
+  .a-login-card {
+    padding: 24px 20px;
+  }
+}

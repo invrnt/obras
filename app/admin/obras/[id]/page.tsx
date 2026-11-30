@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 
+import { AdminShell } from "@/components/admin/admin-shell";
 import { PlayEditor } from "@/components/admin/play-editor";
 import { requireAdmin } from "@/lib/auth";
-import { getAdminPlayById } from "@/lib/plays";
+import { getAdminPlayById, getAdminPlayList } from "@/lib/plays";
 
 export const dynamic = "force-dynamic";
 
@@ -15,15 +16,15 @@ type AdminPlayPageProps = {
 export default async function AdminPlayPage({ params }: AdminPlayPageProps) {
   await requireAdmin();
   const { id } = await params;
-  const play = await getAdminPlayById(id);
+  const [play, plays] = await Promise.all([getAdminPlayById(id), getAdminPlayList()]);
 
   if (!play) {
     notFound();
   }
 
   return (
-    <main className="pageShell adminShell">
+    <AdminShell plays={plays} currentPlayId={play.id}>
       <PlayEditor play={play} />
-    </main>
+    </AdminShell>
   );
 }

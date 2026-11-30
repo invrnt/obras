@@ -2,24 +2,29 @@
 
 import { useState } from "react";
 
+import { Icon } from "@/components/public/app/icons";
+
 type FileUploadControlProps = {
   playId: string;
   onInsert: (snippet: string) => void;
+  /** Reports the upload outcome (shown as a toast by the editor). */
+  onStatus?: (message: string, kind: "ok" | "error") => void;
+  className?: string;
 };
 
-export function FileUploadControl({ playId, onInsert }: FileUploadControlProps) {
-  const [status, setStatus] = useState("");
+/** Compact toolbar button: uploads an image or audio file and inserts its Markdown/HTML snippet. */
+export function FileUploadControl({ playId, onInsert, onStatus, className = "" }: FileUploadControlProps) {
   const [isUploading, setIsUploading] = useState(false);
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
 
     if (!file) {
       return;
     }
 
     setIsUploading(true);
-    setStatus("");
 
     try {
       const query = new URLSearchParams({ fileName: file.name, playId });
@@ -35,7 +40,7 @@ export function FileUploadControl({ playId, onInsert }: FileUploadControlProps) 
       };
 
       if (!response.ok || !payload.url) {
-        setStatus(payload.error || "No se pudo subir el archivo.");
+        onStatus?.(payload.error || "No se pudo subir el archivo.", "error");
         return;
       }
 
@@ -44,28 +49,30 @@ export function FileUploadControl({ playId, onInsert }: FileUploadControlProps) 
         : `\n<audio controls src="${payload.url}"></audio>\n`;
 
       onInsert(snippet);
-      setStatus(`Archivo subido: ${file.name}`);
-      event.target.value = "";
+      onStatus?.(`Archivo subido: ${file.name}`, "ok");
     } catch {
-      setStatus("No se pudo subir el archivo.");
+      onStatus?.("No se pudo subir el archivo.", "error");
     } finally {
+      input.value = "";
       setIsUploading(false);
     }
   }
 
   return (
-    <div className="panel subtlePanel stackSm">
-      <div>
-        <p className="eyebrow">Multimedia</p>
-        <p className="mutedText">Sube una imagen o un audio e insertamos el bloque en el Markdown.</p>
-      </div>
-
-      <label className="button secondary uploadButton">
-        <input type="file" accept="image/*,audio/*" onChange={handleFileChange} hidden />
-        {isUploading ? "Subiendo..." : "Subir archivo"}
-      </label>
-
-      {status ? <p className="feedback">{status}</p> : null}
-    </div>
+    <label
+      className={`a-ed-tool ${isUploading ? "is-busy" : ""} ${className}`.trim()}
+      title="Sube una imagen o un audio e inserta el bloque en el cursor"
+      aria-disabled={isUploading}
+    >
+      <input
+        type="file"
+        accept="image/*,audio/*"
+        onChange={handleFileChange}
+        disabled={isUploading}
+        className="a-ed-visuallyHidden"
+      />
+      <Icon name={isUploading ? "refresh" : "music"} size={16} />
+      <span className="a-ed-toolLabel">{isUploading ? "Subiendo…" : "Imagen/audio"}</span>
+    </label>
   );
 }
