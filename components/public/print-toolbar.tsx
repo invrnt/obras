@@ -17,7 +17,7 @@ export function PrintToolbar({ slug, actors, selectedActorId, isPublic }: PrintT
 
   return (
     <div className="printToolbar">
-      <a className="printToolbarBack" href={isPublic ? `/obras/${slug}` : "/tramoya/panel"}>
+      <a className="printToolbarBack" href={isPublic ? `/obras/${slug}` : "/admin/panel"}>
         ← Volver
       </a>
 

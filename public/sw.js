@@ -205,7 +205,7 @@ function isDocumentLikeUrl(url) {
 }
 
 function isAdminPath(pathname) {
-  return pathname.startsWith("/tramoya") || pathname.startsWith("/api/admin");
+  return pathname.startsWith("/admin") || pathname.startsWith("/api/admin");
 }
 
 function parseRangeHeader(rangeHeader) {

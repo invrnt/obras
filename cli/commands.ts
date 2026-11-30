@@ -4,6 +4,15 @@ import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
+import {
+  AdminUserError,
+  countAdminUsers,
+  createAdminUser,
+  generatePassword,
+  listAdminUsers,
+  removeAdminUser,
+  setAdminPassword,
+} from "@/lib/admin-users";
 import { getDb, getDbPath } from "@/lib/db";
 import { buildMediaPath } from "@/lib/media";
 import { getDataDir, getMediaDir } from "@/lib/paths";
@@ -687,7 +696,56 @@ const pdf: Handler = async (ctx) => {
   };
 };
 
+async function adminPassword(ctx: CommandContext) {
+  const value = ctx.str("password");
+  if (value === "-") return { password: (await ctx.readStdin()).replace(/\r?\n$/, ""), generated: false };
+  if (value) return { password: value, generated: false };
+  return { password: generatePassword(), generated: true };
+}
+
+const admin: Handler = async (ctx) => {
+  const [sub, name] = ctx.positionals;
+  const wrap = <T>(fn: () => T) => {
+    try {
+      return fn();
+    } catch (error) {
+      if (error instanceof AdminUserError) throw new CliError(error.message);
+      throw error;
+    }
+  };
+  const loginUrl = `${getPublicBaseUrl()}/admin`;
+  switch (sub) {
+    case "list":
+    case undefined:
+      return { users: listAdminUsers(), loginUrl };
+    case "create":
+    case "add": {
+      const username = ctx.need(ctx.str("username") ?? name, "--username");
+      const { password, generated } = await adminPassword(ctx);
+      const user = wrap(() => createAdminUser(username, password));
+      return { user, ...(generated ? { password, note: "Contraseña generada: guárdala, no se vuelve a mostrar." } : {}), loginUrl };
+    }
+    case "passwd":
+    case "password": {
+      const username = ctx.need(ctx.str("username") ?? name, "<usuario>");
+      const { password, generated } = await adminPassword(ctx);
+      wrap(() => setAdminPassword(username, password));
+      return { username, ...(generated ? { password } : {}), note: "Las sesiones abiertas de este usuario se cerraron." };
+    }
+    case "remove":
+    case "rm": {
+      const username = ctx.need(ctx.str("username") ?? name, "<usuario>");
+      if (!ctx.flags.yes) throw new CliError("Confirma con --yes.");
+      wrap(() => removeAdminUser(username));
+      return { removed: username, remaining: countAdminUsers() };
+    }
+    default:
+      throw new CliError(`Subcomando de admin desconocido: ${sub}. Usa list|create|passwd|remove.`);
+  }
+};
+
 export const COMMANDS: Record<string, Handler> = {
+  admin,
   pdf,
   apply,
   export: exportCmd,

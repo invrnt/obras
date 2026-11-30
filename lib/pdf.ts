@@ -5,33 +5,15 @@ import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
+import { getSessionSecret } from "@/lib/admin-users";
 import { dbFirst } from "@/lib/db";
 import { getDataDir } from "@/lib/paths";
 import { slugify } from "@/lib/utils";
 
 const PRINT_TOKEN_TTL_SECONDS = 10 * 60;
 
-function readSecretFromEnvFile() {
-  const file = process.env.OBRAS_ENV_FILE || path.join(os.homedir(), ".config/obras/server.env");
-  try {
-    const line = fs
-      .readFileSync(file, "utf8")
-      .split("\n")
-      .find((entry) => entry.startsWith("SESSION_SECRET="));
-    return line ? line.slice("SESSION_SECRET=".length).trim() : "";
-  } catch {
-    return "";
-  }
-}
-
-function getSecret() {
-  const secret = process.env.SESSION_SECRET || readSecretFromEnvFile();
-  if (!secret) throw new Error("Falta SESSION_SECRET para firmar la vista de impresión.");
-  return secret;
-}
-
 function sign(payload: string) {
-  return createHmac("sha256", getSecret()).update(`print:${payload}`).digest("base64url");
+  return createHmac("sha256", getSessionSecret()).update(`print:${payload}`).digest("base64url");
 }
 
 /** Short-lived token that lets the headless renderer open the print view of a non-public play. */
@@ -106,7 +88,7 @@ async function printUrlToPdf(url: string, outFile: string) {
 
 /** Changes on every `next build`, so a new design never serves an old cached PDF. */
 function getBuildId() {
-  const repo = process.env.OBRAS_REPO_DIR || "/ruta/a/obras";
+  const repo = process.env.OBRAS_REPO_DIR || process.cwd();
   try {
     return fs.readFileSync(path.join(repo, ".next", "BUILD_ID"), "utf8").trim();
   } catch {

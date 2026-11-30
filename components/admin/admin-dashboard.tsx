@@ -10,7 +10,7 @@ import {
   setPlayActiveAction,
   setPlayHiddenAction,
   setPlayPublishedAction,
-} from "@/app/tramoya/actions";
+} from "@/app/admin/actions";
 import { ADMIN_BASE_PATH } from "@/lib/constants";
 import type { AdminPlaySummary } from "@/lib/types";
 
@@ -112,7 +112,6 @@ export function AdminDashboard({ plays }: AdminDashboardProps) {
               Crear obra
             </button>
 
-            <p className="mutedText">Ruta secreta: `/tramoya`</p>
           </div>
 
           {error ? <p className="feedback error">{error}</p> : null}

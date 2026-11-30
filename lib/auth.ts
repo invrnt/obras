@@ -3,21 +3,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { getAdminSessionVersion, getSessionSecret, normalizeUsername, verifyAdminLogin } from "@/lib/admin-users";
 import { ADMIN_BASE_PATH, ADMIN_COOKIE_NAME, ADMIN_PANEL_PATH } from "@/lib/constants";
 
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
-
-function getAuthConfig() {
-  const username = process.env.ADMIN_USERNAME || "admin";
-  const password = process.env.ADMIN_PASSWORD;
-  const secret = process.env.SESSION_SECRET;
-
-  if (!password || !secret) {
-    throw new Error("Faltan ADMIN_PASSWORD y SESSION_SECRET en el entorno.");
-  }
-
-  return { username, password, secret };
-}
 
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a);
@@ -29,29 +18,30 @@ function sign(payload: string, secret: string) {
   return createHmac("sha256", secret).update(payload).digest("base64url");
 }
 
-function createSessionToken() {
-  const { username, secret } = getAuthConfig();
+// Token: <username>.<expiresAt>.<version>.<hmac>. `version` changes with the password,
+// so changing it (or deleting the user) closes existing sessions.
+function createSessionToken(username: string, version: string) {
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE;
-  const payload = `${username}.${expiresAt}`;
-  return `${payload}.${sign(payload, secret)}`;
+  const payload = `${username}.${expiresAt}.${version}`;
+  return `${payload}.${sign(payload, getSessionSecret())}`;
 }
 
 function isValidSessionToken(token: string | undefined) {
   if (!token) return false;
 
-  const { username, secret } = getAuthConfig();
   const lastDot = token.lastIndexOf(".");
   if (lastDot < 0) return false;
 
   const payload = token.slice(0, lastDot);
   const signature = token.slice(lastDot + 1);
-  const [tokenUser, expiresAt] = payload.split(".");
+  if (!safeEqual(signature, sign(payload, getSessionSecret()))) return false;
 
-  return (
-    tokenUser === username &&
-    Number(expiresAt) > Date.now() / 1000 &&
-    safeEqual(signature, sign(payload, secret))
-  );
+  const parts = payload.split(".");
+  const version = parts.pop();
+  const expiresAt = parts.pop();
+  const username = parts.join(".");
+
+  return Number(expiresAt) > Date.now() / 1000 && version === getAdminSessionVersion(username);
 }
 
 export async function isAdminAuthenticated() {
@@ -66,14 +56,11 @@ export async function requireAdmin() {
 }
 
 export async function loginAdmin(username: string, password: string) {
-  const config = getAuthConfig();
-
-  if (!safeEqual(username, config.username) || !safeEqual(password, config.password)) {
-    return false;
-  }
+  const version = verifyAdminLogin(username, password);
+  if (!version) return false;
 
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_COOKIE_NAME, createSessionToken(), {
+  cookieStore.set(ADMIN_COOKIE_NAME, createSessionToken(normalizeUsername(username), version), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

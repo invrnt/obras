@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import { loginAction } from "@/app/tramoya/actions";
+import { loginAction } from "@/app/admin/actions";
 import { ADMIN_PANEL_PATH } from "@/lib/constants";
 
 export function LoginForm() {
@@ -31,7 +31,7 @@ export function LoginForm() {
     <form action={handleSubmit} className="adminLoginForm">
       <label className="field">
         <span>Usuario</span>
-        <input name="username" autoComplete="username" defaultValue="admin" required />
+        <input name="username" autoComplete="username" autoCapitalize="none" required />
       </label>
 
       <label className="field">
@@ -40,7 +40,6 @@ export function LoginForm() {
           name="password"
           type="password"
           autoComplete="current-password"
-          defaultValue="12345678"
           required
         />
       </label>

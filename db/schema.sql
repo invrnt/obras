@@ -47,6 +47,13 @@ CREATE TABLE IF NOT EXISTS play_votes (
   PRIMARY KEY (play_id, vote_block_id, actor_id)
 );
 
+CREATE TABLE IF NOT EXISTS admin_users (
+  username TEXT PRIMARY KEY,
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_plays_updated_at ON plays(updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_plays_active_public ON plays(is_active, published, hidden);
 CREATE INDEX IF NOT EXISTS idx_actors_play_id ON actors(play_id);

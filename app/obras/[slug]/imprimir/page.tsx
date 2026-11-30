@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Literata } from "next/font/google";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { PrintToolbar } from "@/components/public/print-toolbar";
@@ -39,6 +40,18 @@ function splitTitle(title: string) {
   return { main: main || title, subtitle: rest.join(" — ") };
 }
 
+/** Host shown on the cover; hidden for local addresses (e.g. headless Chrome rendering the PDF). */
+function publicHost(host: string | null) {
+  const configured = process.env.OBRAS_PUBLIC_URL;
+  if (configured) {
+    try {
+      return new URL(configured).host;
+    } catch {}
+  }
+  if (!host || /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(host)) return "";
+  return host;
+}
+
 function cssString(value: string) {
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\n\r<>]/g, " ")}"`;
 }
@@ -46,6 +59,8 @@ function cssString(value: string) {
 export default async function PrintPage({ params, searchParams }: PrintPageProps) {
   const { slug } = await params;
   const { actor: actorParam, t } = await searchParams;
+  const requestHeaders = await headers();
+  const siteHost = publicHost(requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host"));
   const playId = await findPlayIdByRef(slug);
   const play = playId ? await getAdminPlayById(playId) : null;
 
@@ -133,7 +148,7 @@ export default async function PrintPage({ params, searchParams }: PrintPageProps
           ) : null}
         </div>
 
-        <p className="printCoverFooter">obras.example.com · {generatedOn}</p>
+        <p className="printCoverFooter">{siteHost ? `${siteHost} · ` : ""}{generatedOn}</p>
       </section>
 
       <main className="printBody">

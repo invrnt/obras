@@ -8,12 +8,12 @@ obras <comando> --help     # detalle de un comando
 obras example              # manifiesto YAML de ejemplo completo
 ```
 
-- Wrapper global: `~/.local/bin/obras`. Ejecuta `bun /ruta/a/obras/cli/obras.ts` con `OBRAS_DATA_DIR=${OBRAS_DATA_DIR:-/ruta/a/obras/data}`. Desde el repo también sirve `bun run obras …`.
-- Datos: `$OBRAS_DATA_DIR/obras.sqlite` (SQLite) y `$OBRAS_DATA_DIR/media/` (servidos en `/media/<key>`). Las páginas leen SQLite directamente, así que lo que escribe el CLI se ve al instante, sin rebuild ni restart.
+- Desde el repo: `bun run obras …`. Para tenerlo global, crea un wrapper en tu `PATH` (p. ej. `~/.local/bin/obras`) que ejecute `bun <repo>/cli/obras.ts "$@"` (y exporte `OBRAS_DATA_DIR`/`OBRAS_PUBLIC_URL` si no usas los valores por defecto).
+- Datos: `$OBRAS_DATA_DIR/obras.sqlite` (default `<repo>/data`) (SQLite) y `$OBRAS_DATA_DIR/media/` (servidos en `/media/<key>`). Las páginas leen SQLite directamente, así que lo que escribe el CLI se ve al instante, sin rebuild ni restart.
 - Salida: `{"ok":true,...}` / `{"ok":false,"error":"..."}`. `--pretty` indenta el JSON y `--human` lo muestra como texto (YAML). `OBRAS_DEBUG=1` añade el stack a los errores.
 - Referencias: `<obra>` acepta id o slug. `<actor>` acepta el nombre (sin distinguir mayúsculas) o el id.
-- URLs: base `OBRAS_PUBLIC_URL` (default `https://obras.example.com`). La obra está en `/obras/<slug>` (si está publicada y no oculta), la obra activa en `/` y el admin en `/tramoya/obras/<id>`.
-- Otras variables: `OBRAS_SERVICE` (default `obras.service`), `OBRAS_TUNNEL_SERVICE` (`obras-tunnel.service`) y `OBRAS_LOCAL_URL` (`http://127.0.0.1:3410`).
+- URLs: base `OBRAS_PUBLIC_URL` (default `OBRAS_LOCAL_URL`). La obra está en `/obras/<slug>` (si está publicada y no oculta), la obra activa en `/` y el admin en `/admin/obras/<id>`.
+- Otras variables: `OBRAS_LOCAL_URL` (`http://127.0.0.1:3410`) y, para `status`/`restart`/`logs`, `OBRAS_SERVICE` (default `obras.service`) y `OBRAS_TUNNEL_SERVICE` (`obras-tunnel.service`): unidades de `systemctl --user` opcionales.
 
 ## Flujo recomendado
 
@@ -115,6 +115,16 @@ El bloque empieza con una línea `[vote]` y lleva al menos 2 opciones separadas 
 ### Votaciones
 `votes <obra>`: resultados por bloque y por opción, y quién votó. `votes reset <obra> [--vote ID] --yes`.
 
+### Administradores
+El panel `/admin` usa usuarios guardados en la DB (contraseña con scrypt). La firma de sesiones usa `SESSION_SECRET` o, si no está, un secreto aleatorio en `$OBRAS_DATA_DIR/session-secret`.
+
+| comando | qué hace |
+|---|---|
+| `admin list` | usuarios y URL de login |
+| `admin create --username U [--password P\|-]` | crea un admin. Sin `--password` genera una y la devuelve una sola vez en `password`; `-` la lee de stdin |
+| `admin passwd <U> [--password P\|-]` | cambia la contraseña y cierra las sesiones de ese usuario |
+| `admin remove <U> --yes` | elimina el usuario |
+
 ### Operación
 | comando | qué hace |
 |---|---|
@@ -141,6 +151,6 @@ obras apply obra.yaml && obras show <slug>
 ## PDF
 
 - `obras pdf <obra> [--actor A | --all-actors] [--out archivo.pdf|dir/]`: portada con reparto + guion en A4, pie con título y número de página. Con `--actor`, sus partes quedan resaltadas y marcadas en el margen. `--all-actors` genera el completo + uno por actor.
-- Lo renderiza el servidor local con Chrome headless (`/usr/bin/google-chrome-stable`, `OBRAS_CHROME_PATH`); queda en caché en `data/cache/pdf/` hasta que cambie la obra o el build.
+- Lo renderiza el servidor local con Chrome/Chromium headless (`OBRAS_CHROME_PATH`, default `/usr/bin/google-chrome-stable`); queda en caché en `data/cache/pdf/` hasta que cambie la obra o el build.
 - Web: `/obras/<slug>/pdf?actor=<id>` (descarga) y `/obras/<slug>/imprimir` (vista previa con selector de actor). Obras no publicadas: solo admin o CLI.
 - Clasificación para el diseño: `**PERSONAJE:**` = diálogo, `*(…)*` = acotación, `**[…]**` al inicio = pista de sonido, `*🔊 …*` = audio pendiente.

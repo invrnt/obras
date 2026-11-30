@@ -11,6 +11,7 @@ const REPO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 if (!process.env.OBRAS_DATA_DIR) {
   process.env.OBRAS_DATA_DIR = path.join(REPO_DIR, "data");
 }
+process.env.OBRAS_REPO_DIR ||= REPO_DIR;
 
 const SERVICE = process.env.OBRAS_SERVICE || "obras.service";
 const TUNNEL_SERVICE = process.env.OBRAS_TUNNEL_SERVICE || "obras-tunnel.service";
@@ -20,7 +21,7 @@ const LOCAL_URL = (process.env.OBRAS_LOCAL_URL || "http://127.0.0.1:3410").repla
 // Help
 // ---------------------------------------------------------------------------
 
-const HELP = `obras — CLI de "Ensayo de Obras" (${"https://obras.example.com"}). Salida JSON {"ok":true,...}; error {"ok":false,"error"} y exit 1.
+const HELP = `obras — CLI de "Ensayo de Obras". Salida JSON {"ok":true,...}; error {"ok":false,"error"} y exit 1.
 <obra> = id o slug. <actor> = nombre (sin importar mayúsculas) o id. Flags globales: --pretty (JSON indentado), --human (texto legible).
 
 Flujo recomendado: obras example > obra.yaml; editar; obras apply obra.yaml --dry-run; obras apply obra.yaml; obras deploy <slug>
@@ -49,6 +50,8 @@ Votaciones
   votes <obra> | votes reset <obra> [--vote ID] --yes
 PDF (portada + guion en A4; con actor, sus partes resaltadas)
   pdf <obra> [--actor A | --all-actors] [--out archivo.pdf|dir/]
+Administradores (login del panel /admin)
+  admin list | admin create --username U [--password P|-] | admin passwd <U> [--password P|-] | admin remove <U> --yes
 Operación
   status [--public] | restart | logs [--lines n] | rebuild | backup [--out f.tar.gz]
 
@@ -108,6 +111,9 @@ Genera el PDF del guion (portada con reparto + texto en A4, pie con título y p�
 - Sin --out: escribe <slug>[-<actor>].pdf en el directorio actual.
 - En la web: /obras/<slug>/pdf?actor=<id> (descarga) y /obras/<slug>/imprimir (vista previa).`,
   status: `obras status [--public]: ruta de datos/DB, conteos, estado de ${SERVICE} y ${TUNNEL_SERVICE} (systemd --user) y health HTTP de ${LOCAL_URL}/ (y la URL pública con --public).`,
+  admin: `obras admin list | create --username U [--password P|-] | passwd <U> [--password P|-] | remove <U> --yes
+Usuarios del panel /admin (contraseñas con scrypt en la DB). Sin --password se genera una y se imprime una sola vez;
+--password - la lee de stdin (recomendado para agentes: no queda en el historial). Cambiar la contraseña cierra sus sesiones.`,
   restart: `obras restart: systemctl --user restart ${SERVICE} y espera a que responda.`,
   logs: `obras logs [--lines n]: últimas n líneas (default 100) de journalctl --user -u ${SERVICE}.`,
   rebuild: "obras rebuild: bun run build en el repo y luego restart (cuando cambia el código).",

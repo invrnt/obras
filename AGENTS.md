@@ -1,3 +1,4 @@
 - Use bun instead of npm.
-- Para gestionar contenido y operación de la app (obras, actores, asignaciones, votaciones, medios, publicar/activar, status/logs/restart/backup) usa el CLI `obras` (`cli/obras.ts`, wrapper global `~/.local/bin/obras`, o `bun run obras`). Salida JSON; `obras help`.
+- Para gestionar contenido y operación de la app (obras, actores, asignaciones, votaciones, medios, publicar/activar, status/logs/restart/backup) usa el CLI `obras` (`bun run obras`, o el wrapper `obras` si lo tienes en el `PATH`). Salida JSON; `obras help`.
+- Usuarios del panel `/admin`: `obras admin create --username <u>` (genera la contraseña) · `obras admin list|passwd|remove`.
 - Referencia completa del CLI y formato del manifiesto (`obras apply`): `cli/README.md`. Prueba con `OBRAS_DATA_DIR=$(mktemp -d)` para no tocar `data/`.

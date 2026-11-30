@@ -16,7 +16,7 @@ import {
   setPlayHiddenAction,
   setPlayPublishedAction,
   updateActorNameAction,
-} from "@/app/tramoya/actions";
+} from "@/app/admin/actions";
 import { FileUploadControl } from "@/components/admin/file-upload-control";
 import { SelectionContextMenu } from "@/components/admin/selection-context-menu";
 import { MarkdownArticle } from "@/components/shared/markdown-article";
@@ -201,7 +201,7 @@ export function PlayEditor({ play }: PlayEditorProps) {
       setSaveError("");
 
       try {
-        const response = await fetch(`/api/tramoya/obras/${play.id}/save`, {
+        const response = await fetch(`/api/admin/obras/${play.id}/save`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

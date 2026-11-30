@@ -114,7 +114,7 @@ export function mediaSnippet(key: string, alt?: string) {
 }
 
 export function getPublicBaseUrl() {
-  return (process.env.OBRAS_PUBLIC_URL || "https://obras.example.com").replace(/\/+$/, "");
+  return (process.env.OBRAS_PUBLIC_URL || process.env.OBRAS_LOCAL_URL || "http://127.0.0.1:3410").replace(/\/+$/, "");
 }
 
 export function playUrls(play: { id: string; slug: string; published: boolean; hidden: boolean; isActive: boolean }) {
@@ -125,7 +125,7 @@ export function playUrls(play: { id: string; slug: string; published: boolean; h
     public: `${base}/obras/${play.slug}`,
     publicVisible: visible,
     home: play.isActive && visible ? `${base}/` : null,
-    admin: `${base}/tramoya/obras/${play.id}`,
+    admin: `${base}/admin/obras/${play.id}`,
   };
 }
 
