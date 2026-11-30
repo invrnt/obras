@@ -1,0 +1,741 @@
+/* ==========================================================================
+   Reader tab (components/public/app/reader-tab.tsx). Scoped under .e-rd.
+   Overrides the shared .markdownArticle / vote / audio / highlight rules of globals.css.
+   ========================================================================== */
+
+.e-rd {
+  --e-rd-header-h: calc(var(--e-safe-top) + 64px);
+  min-height: 100dvh;
+  background: var(--e-surface);
+  color: var(--e-ink);
+}
+
+/* ---------- Sticky header ---------- */
+
+.e-rd-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-top: var(--e-safe-top);
+  background: var(--e-surface);
+  border-bottom: 1px solid var(--e-line-soft);
+}
+
+.e-rd-headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 60px;
+  padding: 4px 8px 2px;
+}
+
+.e-rd-headerRow > .e-iconBtn {
+  color: var(--e-ink);
+}
+
+.e-rd-sceneBtn {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--e-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.e-rd-sceneBtn:hover {
+  background: var(--e-surface-2);
+}
+
+.e-rd-sceneCount {
+  font-size: 12px;
+  color: var(--e-muted);
+  white-space: nowrap;
+}
+
+.e-rd-sceneTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.e-rd-sceneTitle svg {
+  flex: none;
+}
+
+.e-rd-sceneTitleText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.e-rd-aa {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.e-rd-progress {
+  height: 3px;
+  background: var(--e-line-soft);
+  overflow: hidden;
+}
+
+.e-rd-progressFill {
+  height: 100%;
+  width: 100%;
+  background: var(--e-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ---------- Article: base script typography ---------- */
+
+.e-rd-article {
+  padding: 22px 22px calc(var(--e-tabbar-h) + 110px);
+}
+
+.e-rd-article .markdownArticle {
+  font-family: var(--e-font-script);
+  font-size: var(--e-script-size);
+  line-height: 1.6;
+  color: var(--e-ink);
+  overflow-wrap: break-word;
+}
+
+.e-rd-article .markdownArticle > * + * {
+  margin-top: 18px;
+}
+
+.e-rd-article .markdownArticle p,
+.e-rd-article .markdownArticle li,
+.e-rd-article .markdownArticle blockquote {
+  color: var(--e-ink);
+  margin-bottom: 0;
+}
+
+.e-rd-article .markdownArticle li + li {
+  margin-top: 14px;
+}
+
+.e-rd-article .markdownArticle a {
+  color: var(--e-accent);
+  text-underline-offset: 3px;
+}
+
+.e-rd-article .markdownArticle blockquote {
+  border-left: 3px solid var(--e-line);
+  padding-left: 14px;
+  margin-left: 0;
+  margin-right: 0;
+  color: var(--e-muted);
+}
+
+.e-rd-article .markdownArticle code {
+  background: var(--e-surface-2);
+  color: var(--e-ink);
+}
+
+.e-rd-article .markdownArticle pre {
+  background: var(--e-night);
+  color: var(--e-night-ink);
+  font-size: 0.8em;
+}
+
+.e-rd-article .markdownArticle hr {
+  border: 0;
+  border-top: 1px solid var(--e-line);
+  margin: 28px 0;
+}
+
+/* Headings */
+.e-rd-article .markdownArticle h1,
+.e-rd-article .markdownArticle h2,
+.e-rd-article .markdownArticle h3,
+.e-rd-article .markdownArticle h4 {
+  font-family: var(--e-font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--e-ink);
+  margin-bottom: 0;
+  scroll-margin-top: calc(var(--e-rd-header-h) + 8px);
+}
+
+.e-rd-article .markdownArticle h1 {
+  font-size: 30px;
+  margin-top: 8px;
+}
+
+.e-rd-article .markdownArticle h2 {
+  font-size: 25px;
+  margin-top: 36px;
+}
+
+.e-rd-article .markdownArticle h3 {
+  font-size: 20px;
+  margin-top: 32px;
+}
+
+.e-rd-article .markdownArticle h4 {
+  font-size: 17px;
+  margin-top: 24px;
+}
+
+.e-rd-article .markdownArticle > :first-child {
+  margin-top: 0;
+}
+
+/* Speaker label: **NAME:** at the start of a line. */
+.e-rd-article .script-line > strong:first-child {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--e-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--e-muted);
+}
+
+/* Stage directions */
+.e-rd-article .script-direction {
+  font-style: italic;
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: var(--e-muted);
+}
+
+.e-rd-article .script-direction em {
+  font-style: italic;
+}
+
+.e-rd[data-directions="hidden"] .e-rd-article .script-direction {
+  display: none;
+}
+
+/* Inline (…) directions inside a line */
+.e-rd-article .script-line em {
+  color: var(--e-muted);
+}
+
+/* ---------- My lines ---------- */
+
+.e-rd-article mark.actor-highlight {
+  display: inline;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.e-rd-article .markdownArticle p:has(mark.actor-highlight),
+.e-rd-article .markdownArticle li:has(mark.actor-highlight),
+.e-rd-article .markdownArticle blockquote:has(mark.actor-highlight) {
+  background: var(--e-mine-bg);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-inline: -14px;
+  scroll-margin-top: calc(var(--e-rd-header-h) + 16px);
+  scroll-margin-bottom: calc(var(--e-tabbar-h) + 90px);
+}
+
+.e-rd-article .markdownArticle blockquote:has(mark.actor-highlight) {
+  border-left: 0;
+}
+
+.e-rd-article .markdownArticle blockquote:has(mark.actor-highlight) p:has(mark.actor-highlight) {
+  margin-inline: 0;
+  padding: 0;
+}
+
+.e-rd-article .markdownArticle li:has(mark.actor-highlight) {
+  list-style-position: inside;
+}
+
+.e-rd-article .markdownTable td:has(mark.actor-highlight) {
+  background: var(--e-mine-bg);
+  scroll-margin-top: calc(var(--e-rd-header-h) + 16px);
+}
+
+.e-rd-article .script-line:has(mark.actor-highlight) > strong:first-child {
+  color: var(--e-mine-ink);
+}
+
+.e-rd-article .script-line:has(mark.actor-highlight) > strong:first-child::after {
+  content: "TÚ";
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  vertical-align: 1px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  background: var(--e-mine-ink);
+  color: var(--e-mine-bg);
+}
+
+.e-rd-article .script-line:has(mark.actor-highlight) em {
+  color: var(--e-mine-ink);
+  opacity: 0.85;
+}
+
+/* Cue line right before mine */
+.e-rd-article p.script-line:has(+ p.script-line mark.actor-highlight):not(:has(mark)) > strong:first-child::after {
+  content: "TU PIE";
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--e-muted);
+  vertical-align: 1px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  color: var(--e-ink);
+}
+
+/* Dim others */
+.e-rd[data-dim="on"] .e-rd-article .script-line:not(:has(mark.actor-highlight)),
+.e-rd[data-dim="on"] .e-rd-article .script-direction {
+  opacity: 0.55;
+}
+
+/* Flash after jumping with the pill */
+.e-rd-article .e-rd-flash {
+  animation: e-rd-flash 1.3s ease-out;
+}
+
+@keyframes e-rd-flash {
+  0% { box-shadow: 0 0 0 0 var(--e-gold); }
+  20% { box-shadow: 0 0 0 4px var(--e-gold); }
+  100% { box-shadow: 0 0 0 4px transparent; }
+}
+
+/* ---------- Cues and pending media ---------- */
+
+.e-rd-article .script-cue,
+.e-rd-article .script-pending {
+  display: block;
+  position: relative;
+  min-height: 50px;
+  padding: 10px 12px 10px 52px;
+  border-radius: 14px;
+  background: var(--e-surface-2);
+  font-family: var(--e-font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--e-muted);
+}
+
+.e-rd-article .script-cue::before,
+.e-rd-article .script-pending::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--e-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+}
+
+.e-rd-article .script-pending::before {
+  background-color: var(--e-muted);
+}
+
+.e-rd-article .script-cue > strong:first-child {
+  display: block;
+  font-weight: 600;
+  color: var(--e-ink);
+}
+
+.e-rd-article .script-pending em {
+  font-style: normal;
+}
+
+/* ---------- Audio player ---------- */
+
+.e-rd-article .customAudioPlayer {
+  margin: 18px 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--e-surface-2);
+  box-shadow: none;
+  font-family: var(--e-font-ui);
+  color: var(--e-ink);
+}
+
+.e-rd-article .audioPlayerHeader {
+  margin-bottom: 8px;
+}
+
+.e-rd-article .audioPlayerEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--e-muted);
+}
+
+.e-rd-article .audioPlayerEyebrow::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.e-rd-article .audioPlayerTime {
+  display: none; /* the native control already shows the time */
+}
+
+.e-rd-article .audioPlayerNative {
+  width: 100%;
+  min-height: 44px;
+  color-scheme: inherit;
+  border-radius: 999px;
+}
+
+.e-rd-article .audioPlayerControls {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.e-rd-article .audioPlayerControls > * {
+  flex: 1;
+}
+
+.e-rd-article .audioPlayerButton {
+  min-height: 44px;
+  border: 1px solid var(--e-line);
+  border-radius: 12px;
+  background: var(--e-surface);
+  color: var(--e-ink);
+  font-size: 14px;
+  box-shadow: none;
+  transform: none;
+}
+
+.e-rd-article .audioPlayerButton:hover:not(:disabled) {
+  border-color: var(--e-muted);
+  box-shadow: none;
+  transform: none;
+}
+
+/* ---------- Vote block ---------- */
+
+.e-rd-article .voteBlock {
+  margin: 22px -10px;
+  padding: 16px 14px;
+  border: 1px solid var(--e-line);
+  border-radius: 20px;
+  background: var(--e-bg);
+  box-shadow: none;
+  font-family: var(--e-font-ui);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--e-ink);
+}
+
+.e-rd-article .voteBlock::after {
+  display: none;
+}
+
+.e-rd-article .voteBlock .stackSm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.e-rd-article .voteBlock .spaceBetween {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.e-rd-article .voteBlock .stackXs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The question (eyebrow) reads as the title; the fixed "Votación privada" title reads as the label. */
+.e-rd-article .voteBlock .voteBlockTitle {
+  order: -1;
+  margin: 0;
+  font-family: var(--e-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--e-accent);
+}
+
+.e-rd-article .voteBlock .eyebrow {
+  margin: 0;
+  font-family: var(--e-font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-transform: none;
+  color: var(--e-ink);
+}
+
+.e-rd-article .voteBlock .mutedText,
+.e-rd-article .voteBlock .voteBlockText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--e-muted);
+}
+
+.e-rd-article .voteBlock .badge {
+  min-height: 26px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.e-rd-article .voteBlock .badge.success {
+  background: var(--e-ok-soft);
+  color: var(--e-ok);
+}
+
+.e-rd-article .voteBlock .badge.warning {
+  background: var(--e-mine-bg);
+  color: var(--e-mine-ink);
+}
+
+.e-rd-article .voteBlock .badge.muted {
+  background: var(--e-surface-2);
+  color: var(--e-muted);
+}
+
+.e-rd-article .voteOptionGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.e-rd-article .voteOptionCard {
+  border: 1.5px solid var(--e-line);
+  border-radius: 16px;
+  background: var(--e-surface);
+  box-shadow: none;
+  transform: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.e-rd-article .voteOptionCard:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--e-muted);
+}
+
+.e-rd-article .voteOptionCard.selected {
+  border-color: var(--e-accent);
+  background: var(--e-accent-soft);
+  box-shadow: none;
+}
+
+.e-rd-article .voteOptionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.e-rd-article .voteOptionContent,
+.e-rd-article .voteOptionContent p,
+.e-rd-article .voteOptionContent li {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--e-ink);
+}
+
+.e-rd-article .voteOptionContent > p:first-child {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.e-rd-article .voteOptionContent mark.actor-highlight {
+  background: transparent;
+}
+
+.e-rd-article .voteOptionAction {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--e-surface-2);
+  color: var(--e-ink);
+  font-family: var(--e-font-ui);
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+
+.e-rd-article .voteOptionAction:hover:not(:disabled) {
+  background: var(--e-line-soft);
+  box-shadow: none;
+  transform: none;
+}
+
+.e-rd-article .voteOptionCard.selected .voteOptionAction {
+  background: var(--e-accent);
+  color: var(--e-accent-ink);
+}
+
+.e-rd-article .voteOptionActionLabel {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.e-rd-article .voteOptionMeta {
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.8;
+  text-align: right;
+}
+
+/* ---------- Tables and images ---------- */
+
+.e-rd-article .markdownTableWrap {
+  margin: 20px 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--e-line);
+  border-radius: 14px;
+  background: var(--e-surface);
+  box-shadow: none;
+  font-family: var(--e-font-ui);
+}
+
+.e-rd-article .markdownTable {
+  min-width: 32rem;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.e-rd-article .markdownTableRow:nth-child(even) {
+  background: var(--e-bg);
+}
+
+.e-rd-article .markdownTableBody .markdownTableRow:hover {
+  background: var(--e-surface-2);
+}
+
+.e-rd-article .markdownTableHeaderCell,
+.e-rd-article .markdownTableCell {
+  padding: 10px 12px;
+  border-color: var(--e-line-soft);
+  color: var(--e-ink);
+}
+
+.e-rd-article .markdownTableHeaderCell {
+  background: var(--e-surface-2);
+  color: var(--e-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.e-rd-article .markdownTableBody .markdownTableCell:first-child {
+  color: var(--e-ink);
+}
+
+.e-rd-article .articleImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 18px 0;
+  border: 0;
+  border-radius: 16px;
+}
+
+/* ---------- "My line" pill ---------- */
+
+.e-rd-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--e-night);
+  color: var(--e-night-ink);
+  box-shadow: var(--e-shadow);
+}
+
+.e-rd-pillBtn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--e-night-ink);
+  cursor: pointer;
+}
+
+.e-rd-pillBtn--next {
+  background: var(--e-accent);
+  color: var(--e-accent-ink);
+}
+
+.e-rd-pillText {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-rd-pillDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--e-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .e-rd-article .e-rd-flash { animation: none; outline: 3px solid var(--e-gold); }
+  .e-rd-article .voteOptionCard { transition: none; }
+}

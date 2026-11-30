@@ -72,6 +72,10 @@ export type PublicPlaySummary = {
   slug: string;
   excerpt: string;
   actorCount: number;
+  isActive: boolean;
+  /** Content hash: changes whenever title, script, cast or assignments change. */
+  version: string;
+  updatedAt: string;
 };
 
 export type PublicPlayDetail = {
@@ -81,4 +85,7 @@ export type PublicPlayDetail = {
   markdown: string;
   actors: ActorSummary[];
   assignments: AssignmentSummary[];
+  /** Content hash: changes whenever title, script, cast or assignments change. */
+  version: string;
+  updatedAt: string;
 };

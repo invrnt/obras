@@ -141,11 +141,11 @@ function renderVoteStatus(
   isOnline: boolean,
 ) {
   if (!interactiveVoting) {
-    return "Bloque privado. Solo el administrador ve los nombres de cada voto.";
+    return "Votación privada: solo la dirección ve quién votó qué.";
   }
 
   if (!activeActorName) {
-    return "Elige tu nombre arriba para habilitar esta votacion privada.";
+    return "Elige tu personaje para habilitar esta votación privada.";
   }
 
   const selectedOption = vote.options.find((option) => option.id === selectedOptionId);
@@ -160,16 +160,16 @@ function renderVoteStatus(
   if (isPending) {
     return isOnline
       ? `Guardando el voto de ${activeActorName}...`
-      : `Voto guardado en este dispositivo para ${activeActorName}. Se sincronizara al volver la conexion.`;
+      : `Voto guardado en este dispositivo para ${activeActorName}. Se enviará al volver la conexión.`;
   }
 
   if (selectedOption) {
     return selectedOptionSummary
       ? `Voto actual de ${activeActorName}: ${selectedOptionSummary}`
-      : `Voto actual de ${activeActorName}: opcion seleccionada.`;
+      : `Voto actual de ${activeActorName}: opción seleccionada.`;
   }
 
-  return `Selecciona una opcion como ${activeActorName}. Puedes cambiarla despues y solo quedara tu ultimo voto.`;
+  return `Elige una opción como ${activeActorName}. Puedes cambiarla después; solo cuenta tu último voto.`;
 }
 
 export function MarkdownArticle({
@@ -308,7 +308,7 @@ export function MarkdownArticle({
   if (!markdown && !parsedContent.votes.length) {
     return (
       <article className="markdownArticle">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{"_Esta obra todavia no tiene contenido._"}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{"_Esta obra todavía no tiene contenido._"}</ReactMarkdown>
       </article>
     );
   }
@@ -326,7 +326,7 @@ export function MarkdownArticle({
                 <div className="spaceBetween wrapGap startAligned">
                   <div className="stackXs grow">
                     <p className="eyebrow">{segment.vote.title}</p>
-                    <h3 className="voteBlockTitle">Votacion privada</h3>
+                    <h3 className="voteBlockTitle">Votación privada</h3>
                     <p className="mutedText voteBlockText">
                       {renderVoteStatus(
                         segment.vote,
@@ -387,7 +387,7 @@ export function MarkdownArticle({
                               void syncVote(segment.vote.id, option.id, submittedAt);
                             }}
                           >
-                            <span className="voteOptionActionLabel">{isSelected ? "Seleccionada" : "Elegir opcion"}</span>
+                            <span className="voteOptionActionLabel">{isSelected ? "Seleccionada" : "Elegir opción"}</span>
                             <span className="voteOptionMeta">{isSelected ? "Puedes cambiar tu voto cuando quieras" : "Tocar para votar"}</span>
                           </button>
                         </div>

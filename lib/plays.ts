@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { dbExecute as d1Execute, dbFirst as d1First, dbQuery as d1Query } from "@/lib/db";
 import { buildVoteReviews, parsePlayContent } from "@/lib/markdown-votes";
 import type {
@@ -171,7 +173,25 @@ async function buildPlayDetail(play: PlayRow): Promise<AdminPlayDetail> {
   };
 }
 
-function mapPublicPlay(play: AdminPlayDetail): PublicPlayDetail {
+/** Stable content hash for offline sync: ignores publish/active toggles that only bump updated_at. */
+function computePlayVersion(play: Pick<AdminPlayDetail, "title" | "markdown" | "actors" | "assignments">) {
+  const payload = JSON.stringify([
+    play.title,
+    play.markdown,
+    play.actors.map((actor) => [actor.id, actor.name]),
+    play.assignments.map((assignment) => [
+      assignment.id,
+      assignment.startOffset,
+      assignment.endOffset,
+      assignment.selectedText,
+      [...assignment.actorIds].sort(),
+    ]),
+  ]);
+
+  return createHash("sha1").update(payload).digest("hex").slice(0, 16);
+}
+
+function mapPublicPlay(play: AdminPlayDetail, updatedAt: string): PublicPlayDetail {
   return {
     id: play.id,
     title: play.title,
@@ -179,6 +199,8 @@ function mapPublicPlay(play: AdminPlayDetail): PublicPlayDetail {
     markdown: play.markdown,
     actors: play.actors,
     assignments: play.assignments,
+    version: computePlayVersion(play),
+    updatedAt,
   };
 }
 
@@ -291,30 +313,33 @@ export async function getActivePublicPlay() {
     return null;
   }
 
-  return mapPublicPlay(await buildPlayDetail(play));
+  return mapPublicPlay(await buildPlayDetail(play), play.updated_at);
 }
 
 export async function getPublishedPlayList(): Promise<PublicPlaySummary[]> {
   const rows = await d1Query<PlayRow>(
-    `SELECT
-       p.id,
-       p.title,
-       p.slug,
-       p.markdown,
-       p.updated_at,
-       (SELECT COUNT(*) FROM actors a WHERE a.play_id = p.id) AS actor_count
-     FROM plays p
-     WHERE p.published = 1 AND p.hidden = 0
-     ORDER BY p.updated_at DESC`,
+    `SELECT id, title, slug, markdown, published, hidden, is_active, updated_at
+     FROM plays
+     WHERE published = 1 AND hidden = 0
+     ORDER BY is_active DESC, updated_at DESC`,
   );
 
-  return rows.map((play) => ({
-    id: play.id,
-    title: play.title,
-    slug: play.slug,
-    excerpt: makeExcerpt(play.markdown),
-    actorCount: toCount(play.actor_count),
-  }));
+  return Promise.all(
+    rows.map(async (row) => {
+      const detail = await buildPlayDetail(row);
+
+      return {
+        id: row.id,
+        title: row.title,
+        slug: row.slug,
+        excerpt: makeExcerpt(row.markdown),
+        actorCount: detail.actors.length,
+        isActive: toBool(row.is_active),
+        version: computePlayVersion(detail),
+        updatedAt: row.updated_at,
+      };
+    }),
+  );
 }
 
 export async function getPublicPlayBySlug(slug: string) {
@@ -330,7 +355,7 @@ export async function getPublicPlayBySlug(slug: string) {
     return null;
   }
 
-  return mapPublicPlay(await buildPlayDetail(play));
+  return mapPublicPlay(await buildPlayDetail(play), play.updated_at);
 }
 
 export async function getPublicPlayById(id: string) {
@@ -346,7 +371,7 @@ export async function getPublicPlayById(id: string) {
     return null;
   }
 
-  return mapPublicPlay(await buildPlayDetail(play));
+  return mapPublicPlay(await buildPlayDetail(play), play.updated_at);
 }
 
 export async function createPlay(title: string, slug: string) {

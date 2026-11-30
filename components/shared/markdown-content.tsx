@@ -109,6 +109,24 @@ export function AudioPlayer({ src, className = "", audioProps }: AudioPlayerProp
 
 export const markdownContentComponents: Components = {
   a: ({ ...props }) => <a {...props} target="_blank" rel="noreferrer" />,
+  // Script paragraphs get semantic classes (script-line, script-direction, script-cue, script-pending) for styling.
+  p: ({ children, node, ...props }) => {
+    const kind = classifyParagraph(children);
+    const className = kind === "plain" ? undefined : `script-${kind}`;
+    // Raw <audio>/<video> inside a paragraph render as block players (<div>), which a <p> cannot contain.
+    const hasMediaPlayer = node?.children.some(
+      (child) => child.type === "element" && (child.tagName === "audio" || child.tagName === "video"),
+    );
+    return hasMediaPlayer ? (
+      <div {...props} className={["script-media", className].filter(Boolean).join(" ")}>
+        {children}
+      </div>
+    ) : (
+      <p {...props} className={className}>
+        {children}
+      </p>
+    );
+  },
   img: ({ alt, src }) => {
     if (typeof src !== "string" || !src) {
       return null;
@@ -141,7 +159,7 @@ export const markdownContentComponents: Components = {
   td: ({ children }) => <td className="markdownTableCell">{children}</td>,
 };
 
-type ParagraphKind = "line" | "direction" | "cue" | "pending" | "plain";
+export type ParagraphKind = "line" | "direction" | "cue" | "pending" | "plain";
 
 function textOf(node: unknown): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -157,7 +175,7 @@ function elementType(node: unknown) {
 }
 
 /** Classifies a script paragraph: **PERSONAJE:** line, *(acotación)*, **[PISTA]** cue or plain prose. */
-function classifyParagraph(children: React.ReactNode): ParagraphKind {
+export function classifyParagraph(children: React.ReactNode): ParagraphKind {
   const items = (Array.isArray(children) ? children : [children]).filter(
     (child) => !(typeof child === "string" && !child.trim()),
   );

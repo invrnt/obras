@@ -1,14 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Literata } from "next/font/google";
 
-import { PublicPwaBanner } from "@/components/public/pwa-banner";
+import { AppBoot } from "@/components/public/app/app-boot";
 import { APP_NAME } from "@/lib/constants";
 
 import "./globals.css";
+import "./ensayo.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+const display = Bricolage_Grotesque({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
+
+const script = Literata({
+  variable: "--font-script",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -43,10 +56,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={geistSans.variable}>
+    <html lang="es" className={`${geistSans.variable} ${display.variable} ${script.variable}`}>
       <body>
         {children}
-        <PublicPwaBanner />
+        <AppBoot />
       </body>
     </html>
   );

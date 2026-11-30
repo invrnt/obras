@@ -31,7 +31,8 @@ Todo vive en **un solo proceso y un archivo SQLite**. No depende de servicios ex
 | 📝 **Guion en Markdown** | Encabezados por escena, `**PERSONAJE:**` para los diálogos, `*(acotaciones)*`, tablas, imágenes y audio. |
 | 🎯 **Asignación por fragmento** | Selecciona cualquier texto y asígnalo a uno o varios actores. Si editas el guion, las asignaciones se reubican solas. |
 | 🤖 **Asignación automática** | En guiones con formato estándar, cada diálogo va a su actor y cada acotación a los personajes que nombra, sin marcar a mano. |
-| 📱 **Lectura móvil y offline** | PWA instalable. El actor descarga la obra (texto, imágenes y audios) y ensaya sin señal. |
+| 📱 **Lectura móvil y offline** | Al abrir una obra se guarda sola en el teléfono (texto, imágenes y audios) y funciona sin señal. Se invita a instalar la app justo después, para que el sistema no borre la copia. Si la dirección cambia el guion, se baja en segundo plano y se muestra qué cambió en tus líneas. |
+| 🎭 **Hecha para ensayar** | Navegación entre tus líneas, índice de escenas con cuántas líneas tienes en cada una, modo ensayo (ves el pie y adivinas tu línea), tema oscuro y pantalla siempre encendida. |
 | 🔊 **Audio integrado** | Pistas y efectos dentro del guion, con reproducción y búsqueda que funcionan bien en el celular. |
 | 🗳️ **Votaciones** | Bloques `[vote]` dentro del guion para que el elenco decida entre finales, canciones o vestuario. |
 | 🖨️ **PDF por actor** | PDF en A4 con portada y reparto. Hay una versión por actor con sus partes resaltadas y marcadas en el margen. |

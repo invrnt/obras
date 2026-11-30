@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { PublicPlayView } from "@/components/public/public-play-view";
+import { PlayApp } from "@/components/public/app/play-app";
 import { getPublicPlayBySlug } from "@/lib/plays";
 
 export const dynamic = "force-dynamic";
@@ -19,5 +19,5 @@ export default async function PlayPage({ params }: PlayPageProps) {
     notFound();
   }
 
-  return <PublicPlayView play={play} />;
+  return <PlayApp key={play.id} initialPlay={play} />;
 }
